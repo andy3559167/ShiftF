@@ -1,0 +1,12 @@
+# 是否取消原本 F 的副手交換行為。
+cancel-hand-swap: true
+
+# 觸發 Shift+F 後要執行的指令。
+# 可用變數:
+# %player% / %player_name% / %player_uuid%
+# 指令前綴:
+# [player] 以玩家身分執行
+# [console] 以後台身分執行
+trigger-commands:
+  - "[player] spawn"
+  - "[console] say %player_name% used Shift+F"

@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.function.Consumer;
 import org.bstats.bukkit.Metrics;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
+import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
@@ -17,6 +19,8 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 public final class ShiftFPlugin extends JavaPlugin implements Listener {
 
+    private static final String USE_PERMISSION = "shiftf.use";
+    private static final String RELOAD_PERMISSION = "shiftf.command.reload";
     private static final String PLAYER_PREFIX = "[player]";
     private static final String CONSOLE_PREFIX = "[console]";
     private static final int BSTATS_PLUGIN_ID = 30595;
@@ -46,6 +50,10 @@ public final class ShiftFPlugin extends JavaPlugin implements Listener {
     public void onPlayerSwapHandItems(PlayerSwapHandItemsEvent event) {
         Player player = event.getPlayer();
         if (!player.isSneaking()) {
+            return;
+        }
+
+        if (!player.hasPermission(USE_PERMISSION)) {
             return;
         }
 
@@ -124,6 +132,27 @@ public final class ShiftFPlugin extends JavaPlugin implements Listener {
             return command.substring(1);
         }
         return command;
+    }
+
+    @Override
+    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (!command.getName().equalsIgnoreCase("shiftf")) {
+            return false;
+        }
+
+        if (args.length == 1 && args[0].equalsIgnoreCase("reload")) {
+            if (!sender.hasPermission(RELOAD_PERMISSION)) {
+                sender.sendMessage(ChatColor.RED + "You do not have permission to use this command.");
+                return true;
+            }
+
+            reloadPluginConfig();
+            sender.sendMessage(ChatColor.GREEN + "ShiftF configuration reloaded.");
+            return true;
+        }
+
+        sender.sendMessage(ChatColor.YELLOW + "Usage: /" + label + " reload");
+        return true;
     }
 
     private void runConsoleTask(Runnable task) {
